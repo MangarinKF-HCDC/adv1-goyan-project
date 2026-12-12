@@ -1,0 +1,96 @@
+.browse-shell:has(.browse-search) {
+  background: linear-gradient(180deg, #fff 50px, #48b1ff 470px, #3999fd 1024px);
+}
+
+.browse-search {
+  display: grid;
+  grid-template-columns: minmax(215px, 302px) minmax(0, 1fr);
+  gap: 32px 24px;
+  align-items: start;
+}
+
+.browse-search > :is(.browse-searchbar, .browse-search-skeleton) { grid-column: 1 / -1; }
+.browse-search .browse-results { min-width: 0; margin: 0; }
+.browse-filter-skeleton { min-height: 224px; }
+.goyan-quick-filter-sidebar { min-width: 0; }
+
+.goyan-quick-filter-card {
+  display: grid;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 24px;
+  background: linear-gradient(150deg, rgb(255 255 255 / 63%), rgb(224 244 255 / 35%));
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+.goyan-quick-filter-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 0;
+}
+
+.goyan-quick-filter-title h2 { margin: 0; font-size: 24px; font-weight: 400; }
+.goyan-quick-filter-title button { min-height: 44px; font-size: 14px; color: var(--navy); }
+.goyan-quick-filter-title button:hover { text-decoration: underline; }
+.quick-filter-pick {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.quick-filter-pick:hover, .quick-filter-more > summary:hover { background: rgb(255 255 255 / 44%); }
+
+.browse-search .quick-filter-dialog {
+  background: linear-gradient(140deg, rgb(252 254 255 / 97%), rgb(232 245 255 / 91%));
+  border-color: var(--glass-edge);
+  backdrop-filter: var(--glass-blur);
+}
+
+.quick-filter-dialog label { display: grid; gap: 6px; }
+.quick-filter-dialog .demo-actions > * { flex: 1 1 115px; }
+
+.quick-filter-more > summary {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--navy);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.quick-filter-more > div { display: grid; gap: 10px; padding: 8px 10px; }
+.quick-filter-field { display: grid; gap: 4px; min-width: 0; font-size: 14px; }
+.quick-filter-field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid rgb(44 98 147 / 24%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 74%);
+}
+
+.goyan-quick-filter-card > .primary-button { width: 100%; min-height: 42px; padding-block: 6px; font-size: 17px; }
+
+.browse-search .search-pages { margin-top: 24px; }
+
+@media (max-width: 1100px) {
+  .browse-search { grid-template-columns: minmax(200px, .8fr) minmax(0, 2fr); }
+  .browse-search .browse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+
+@media (max-width: 850px) {
+  .browse-search { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .browse-search .browse-results-toolbar { flex-wrap: wrap; }
+  .browse-filter-skeleton { min-height: 140px; }
+}
+
+@media (max-width: 520px) {
+  .browse-search .browse-grid { grid-template-columns: minmax(0, 1fr); }
+}

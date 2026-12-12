@@ -1,0 +1,10 @@
+.site-header.contained-header, .contained-footer .footer-inner {
+  width: min(1280px, 88.889%);
+  padding-inline: 0;
+}
+.site-header.contained-header .brand { --goyan-logo-width: 128px; }
+.contained-footer .footer-inner { font-size: 15px; }
+@media (max-width: 480px) {
+  .site-header.discovery-header { display: flex; align-items: center; min-height: 72px; height: auto; padding: 12px 16px; }
+  .discovery-header .brand { --goyan-logo-width: clamp(90px, 29vw, 134px); }
+}

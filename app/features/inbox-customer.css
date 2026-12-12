@@ -1,0 +1,23 @@
+.account-figma .inbox-personal {
+  grid-template-columns: minmax(250px, 380px) minmax(0, 1fr);
+  min-height: clamp(610px, 73vh, 720px);
+  background: var(--glass-background);
+  border: 1px solid var(--glass-edge);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+.account-figma .inbox-personal > .inbox-sidebar {
+  background: rgb(237 247 255 / 70%);
+  border-right: 1px solid rgb(255 255 255 / 75%);
+}
+.account-figma .inbox-personal > .inbox-conversation { background: rgb(252 254 255 / 64%); }
+.account-figma .inbox-personal .inbox-threads a { background: transparent; border: 1px solid transparent; }
+.account-figma .inbox-personal .inbox-threads a:is(:hover, [aria-current]) { background: #e1f0ff; border-color: #b6d7fa; }
+.inbox-personal .inbox-conversation-body { height: 100%; }
+.inbox-personal .inbox-booking { width: min(100%, 425px); background: #e8f3ff; }
+.inbox-personal .inbox-compose :is(input, textarea) { background: transparent; }
+.inbox-personal .inbox-compose .demo-error { grid-column: 1 / -1; background: #fff0f1; border-radius: 12px; padding: 7px 10px; }
+@media (max-width: 760px) {
+  .account-figma .inbox-personal { grid-template-columns: minmax(0, 1fr); }
+  .account-figma .inbox-personal > .inbox-sidebar { border-right: 0; border-bottom: 1px solid rgb(255 255 255 / 75%); }
+}

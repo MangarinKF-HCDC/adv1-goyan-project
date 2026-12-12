@@ -1,0 +1,47 @@
+.workspace :is(.workspace-listing-panel, .workspace-published .demo-panel, .workspace-editor-columns > .demo-panel, .workspace-editor-steps) {
+  background: var(--glass-background);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+.workspace .workspace-editor-steps li[aria-current] { background: rgb(255 255 255 / 85%); }
+.workspace .workspace-status-filter a { padding: 6px 14px; border-radius: 22px; color: #0c368b; font-size: 13px; font-weight: 700; }
+.workspace .workspace-status-filter a[aria-current] { background: #0c368b; color: white; }
+.workspace-listing-rate { padding: 11px 14px; border-radius: 12px; background: #e8f4ff; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.workspace-photo-editor { display: grid; gap: 14px; }
+.workspace-photo-editor > p { color: #3c5776; font-size: 14px; }
+.workspace-photo-editor .workspace-photo-upload { width: 100%; min-height: 62px; justify-content: flex-start; background: #eef7ff; }
+.workspace-photo-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.workspace-photo-slots li { position: relative; min-width: 0; overflow: hidden; border-radius: 12px; background: #e5f1fd; border: 1px solid #d3e7fc; }
+.workspace-photo-slots li > img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.workspace-photo-slots .workspace-photo-empty { display: grid; place-items: center; aspect-ratio: 4 / 3; }
+.workspace-photo-slots .workspace-photo-empty img { width: 20px; height: 20px; aspect-ratio: 1; }
+.workspace-photo-slots .status-pill { position: absolute; top: 5px; left: 5px; }
+.workspace-photo-slots li > div { display: flex; flex-wrap: wrap; gap: 1px 7px; padding-inline: 5px; }
+.workspace-photo-slots .text-button { font-size: 12px; padding: 5px 2px; }
+.workspace-preview-card { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--glass-edge); border-radius: 16px; background: rgb(255 255 255 / 83%); box-shadow: 0 4px 12px rgb(11 56 111 / 10%); }
+.workspace-preview-card img { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; }
+.workspace-preview-card > strong { font-size: 19px; overflow-wrap: anywhere; }
+.workspace-preview-card > p { color: #385576; font-size: 13px; }
+.workspace-preview-card > div { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.workspace-preview-details { padding: 14px; border-radius: 12px; background: #e5f1ff; overflow-wrap: anywhere; }
+.workspace-publish-checklist > div { border-radius: 10px; padding: 9px 12px; background: #e7f2fe; }
+.workspace-publish-checklist > div + div { margin-top: 7px; }
+.workspace-publish-checklist dt { font-weight: 700; }
+.listing-profile-facts, .listing-availability-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
+.listing-profile-facts { padding: 9px 12px; border-radius: 10px; background: #e8f4ff; overflow-wrap: anywhere; }
+.listing-profile-facts dt, #listing-capacity-label { color: #26476e; font-size: 14px; font-weight: 700; }
+.listing-profile-link { align-self: start; padding-block: 0; }
+.listing-availability-fields { grid-template-columns: minmax(110px, .65fr) minmax(0, 1.35fr); align-items: start; }
+.listing-capacity { display: grid; gap: 5px; }
+.listing-capacity-controls { display: flex; align-items: center; gap: 6px; }
+.workspace .listing-capacity .secondary-button { min-height: 42px; min-width: 36px; padding: 4px 8px; border-radius: 10px; }
+.listing-capacity output { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.listing-availability-fields small { font-weight: 400; color: #385576; }
+.listing-closed-days { gap: 5px; }
+.listing-closed-days label { display: inline-flex; padding: 5px 8px; min-height: 34px; }
+.workspace-editor-panel .demo-form > .secondary-button { align-self: flex-start; }
+@media (max-width: 340px) {
+  .listing-availability-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) { .workspace-photo-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
