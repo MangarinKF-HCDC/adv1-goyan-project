@@ -1,9 +1,8 @@
-export type SocialProvider = "google" | "facebook";
+export type SocialProvider = "google";
 
 export function enabledSocialProviders() {
   return {
     google: process.env.GOYAN_OAUTH_GOOGLE_ENABLED === "1",
-    facebook: process.env.GOYAN_OAUTH_FACEBOOK_ENABLED === "1",
   };
 }
 

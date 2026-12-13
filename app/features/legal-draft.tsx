@@ -10,7 +10,7 @@ const terms = [
   ["contact", "Contact", "Visit the Help Center if you have questions about your reservation or workspace."],
 ];
 const privacy = [
-  ["information", "Information you provide", "GoYan stores account details and information you provide for bookings, support requests, and business verification. If you use Facebook Login, GoYan uses the account identifier and available profile details, such as your name and email, to sign you in."],
+  ["information", "Information you provide", "GoYan stores account details and information you provide for bookings, support requests, and business verification. Google is GoYan's only social sign-in option. If you use it, GoYan uses the account identifier and available profile details, such as your name and email, to sign you in."],
   ["use", "How information is used", "When you book, your contact details and booking note are shared with the business. Business verification documents are kept private for review."],
   ["choices", "Your choices", "Use Account settings to manage your profile. Follow the Data Deletion Instructions to request deletion even if you cannot sign in or do not have a GoYan password."],
   ["storage", "Storage and access", "The GoYan server stores account and booking records. Account access requires a signed-in session."],

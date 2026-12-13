@@ -27,8 +27,8 @@ assert.equal(config.authCallbackUrl("http://localhost:3000/sign-in", "oauth"),
   "https://adv1-goyan.vercel.app/auth/callback?flow=oauth");
 process.env.VERCEL_ENV = oldVercel;
 delete process.env.GOYAN_OAUTH_GOOGLE_ENABLED;
-delete process.env.GOYAN_OAUTH_FACEBOOK_ENABLED;
-assert.equal(JSON.stringify(config.enabledSocialProviders()), JSON.stringify({ google: false, facebook: false }));
+process.env.GOYAN_OAUTH_FACEBOOK_ENABLED = "1";
+assert.equal(JSON.stringify(config.enabledSocialProviders()), JSON.stringify({ google: false }));
 
 const calls = [];
 let user = { id: "existing", role: "business", email: "existing@local.invalid" };
@@ -49,6 +49,7 @@ const auth = moduleAt("app/data/cloud-auth.ts", {
 });
 const request = new Request("http://localhost:3000/api/auth");
 await assert.rejects(auth.cloudAuth({ action: "oauth", provider: "google" }, request), /unavailable/);
+await assert.rejects(auth.cloudAuth({ action: "oauth", provider: "facebook" }, request), /supported/);
 process.env.GOYAN_OAUTH_GOOGLE_ENABLED = "1";
 const oauth = await auth.cloudAuth({ action: "oauth", provider: "google" }, request);
 assert.equal(oauth.url, "https://provider.example/authorize");
@@ -109,12 +110,12 @@ const { AuthExperience } = moduleAt("app/features/auth-experience.tsx", {
   "./store": { refreshState: async () => {} }, "./ui": UI,
 });
 const props = { mode: "sign-in", initialRole: "personal", returnTo: "", token: "", notice: "", mailEnabled: true };
-let html = renderToStaticMarkup(React.createElement(AuthExperience, { ...props, socialProviders: { google: false, facebook: false } }));
+let html = renderToStaticMarkup(React.createElement(AuthExperience, { ...props, socialProviders: { google: false } }));
 assert.doesNotMatch(html, /Continue with Google|Continue with Facebook/);
-html = renderToStaticMarkup(React.createElement(AuthExperience, { ...props, socialProviders: { google: true, facebook: false } }));
+html = renderToStaticMarkup(React.createElement(AuthExperience, { ...props, socialProviders: { google: true } }));
 assert.match(html, /Continue with Google/); assert.doesNotMatch(html, /Continue with Facebook/);
-html = renderToStaticMarkup(React.createElement(AuthExperience, { ...props, mode: "sign-up", socialProviders: { google: false, facebook: true } }));
-assert.match(html, /Continue with Facebook/);
-html = renderToStaticMarkup(React.createElement(AuthExperience, { ...props, mode: "sign-up", initialRole: "business", socialProviders: { google: true, facebook: true } }));
+html = renderToStaticMarkup(React.createElement(AuthExperience, { ...props, mode: "sign-up", socialProviders: { google: true } }));
+assert.match(html, /Continue with Google/); assert.doesNotMatch(html, /Continue with Facebook/);
+html = renderToStaticMarkup(React.createElement(AuthExperience, { ...props, mode: "sign-up", initialRole: "business", socialProviders: { google: true } }));
 assert.doesNotMatch(html, /Continue with Google|Continue with Facebook/);
 console.log("PASS: flags default off, provider visibility, PKCE OAuth start/callback, cancel/error, production origin, and email/password/recovery separation.");

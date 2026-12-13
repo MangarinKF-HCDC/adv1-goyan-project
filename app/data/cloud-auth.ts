@@ -48,7 +48,7 @@ export async function cloudAuth(fields: Record<string, unknown>, request: Reques
   const cloud = await stagingSupabase();
   if (fields.action === "oauth") {
     const provider = fields.provider;
-    if (provider !== "google" && provider !== "facebook") throw new RequestError("Choose a supported sign-in provider.");
+    if (provider !== "google") throw new RequestError("Choose a supported sign-in provider.");
     if (!enabledSocialProviders()[provider as SocialProvider]) throw new RequestError("This sign-in provider is unavailable.", 404);
     const result = await cloud.auth.signInWithOAuth({
       provider,

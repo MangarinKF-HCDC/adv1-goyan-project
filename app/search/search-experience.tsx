@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { categories } from "../home-data";
-import { publicListings, refreshState, useDataLoadError, useDemoData, useDemoReady } from "../features/store";
+import { publicListings, refreshState, togglePreference, useDataLoadError, useDemoData, useDemoReady } from "../features/store";
 import {
   categoryForLabel, filterConfig, findListings, searchHref, serviceHref,
   type SearchState,
@@ -80,7 +80,9 @@ export function SearchExperience({ state }: { state: SearchState }) {
             {mismatch && <p role="status" className="search-compare-warning">Compare services in the same category.</p>}
             <div className={state.view === "list" ? "browse-list" : "browse-grid"}>
               {results.slice((page - 1) * 8, page * 8).map((listing) => (
-                <ResultCard key={listing.id} listing={listing} href={serviceHref(listing.id, state)} compare={{
+                <ResultCard key={listing.id} listing={listing} href={serviceHref(listing.id, state)} save={data.user ? {
+                  active: data.saved.includes(listing.id), onChange: () => void togglePreference("saved", listing.id),
+                } : { signInHref: "/sign-in?returnTo=" + encodeURIComponent(searchHref(state)) }} compare={{
                   checked: selected.includes(listing.id),
                   disabled: selected.length === 3 && !selected.includes(listing.id),
                   onChange: () => setMismatch(!toggle(listing.id)),

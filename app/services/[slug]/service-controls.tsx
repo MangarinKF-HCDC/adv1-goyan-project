@@ -13,6 +13,7 @@ import { amount, available, bookingHref, dateOpen, fee, slotLabel, todayInManila
 import { ListingHours } from "../../features/listing-hours";
 import { publicAnnouncements, publicListings, refreshState, togglePreference, useDataLoadError, useDemoData, useDemoReady } from "../../features/store";
 import { Icon, Modal } from "../../features/ui";
+import { ProfileAvatar } from "../../features/profile-identity";
 
 type InitialSelection = { date: string; time: string; serviceId: string; preference: string; guests: number; draftId: string };
 const sections = ["Overview", "Details", "Reviews", "Policies"];
@@ -78,14 +79,15 @@ export function ServiceExperience({ slug, search, selected }: { slug: string; se
       <div className="service-media">
         <Gallery listing={listing} saved={saved} signInHref={data.user ? undefined : signInHref} />
         <aside className="service-business" aria-label="Business profile">
-          <span className="business-avatar" aria-hidden="true">{listing.name.split(" ").slice(0, 2).map((word) => word[0]).join("")}</span>
+          <Link href={"/businesses/" + providerId} aria-label={"View " + (profile?.name ?? listing.name) + " business profile"}>
+            <ProfileAvatar name={profile?.name ?? listing.name} photo={String(profile?.settings.logo || "")} className="business-avatar" />
+          </Link>
           <div className="business-copy">
-            <h2>{profile?.name ?? listing.name}</h2>
+            <h2><Link href={"/businesses/" + providerId}>{profile?.name ?? listing.name}</Link></h2>
             <p>{rating ? <><span className="service-star" aria-hidden="true">★</span> {rating}</> : "New"} · {listing.city}</p>
           </div>
           <div className="business-actions">
             {profile?.verified && <span>Verified</span>}
-            <Link href={"/businesses/" + providerId}>View profile</Link>
             {messageHref && <Link href={messageHref} className="service-secondary">Message</Link>}
             {!isOwner && (data.user ? <button type="button" className="service-secondary" aria-pressed={following} onClick={() => void togglePreference("following", providerId)}>
               {following ? "Following" : "Follow"}</button> : <Link href={signInHref} className="service-secondary">Sign in to follow</Link>)}

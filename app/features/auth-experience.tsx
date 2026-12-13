@@ -184,11 +184,10 @@ export function AuthExperience({ mode, initialRole, returnTo, token, notice, mai
         <button className="primary-button" disabled={pending}>{pending ? "Please wait…" :
           signIn ? "Sign in" : signup ? "Create account" : reset ? "Update password" : mode === "verify" ? "Verify email" : "Send reset link"}</button>
       </form>}
-      {(signIn || signup && role === "personal") && (socialProviders.google || socialProviders.facebook) && <div className="demo-stack">
+      {(signIn || signup && role === "personal") && socialProviders.google && <div className="demo-stack">
         <p className="auth-divider"><span>or</span></p>
         <div className="auth-social" aria-label="Social sign-in">
           {socialProviders.google && <button className="secondary-button" type="button" disabled={pending} onClick={() => socialSignIn("google")}><Image src="/global/icons/google.svg" alt="" width={26} height={26} unoptimized />Continue with Google</button>}
-          {socialProviders.facebook && <button className="secondary-button" type="button" disabled={pending} onClick={() => socialSignIn("facebook")}><Image src="/global/icons/facebook.svg" alt="" width={26} height={26} unoptimized />Continue with Facebook</button>}
         </div>
       </div>}
       {signIn ? <div className="demo-stack">
