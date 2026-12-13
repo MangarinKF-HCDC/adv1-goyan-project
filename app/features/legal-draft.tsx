@@ -10,9 +10,9 @@ const terms = [
   ["contact", "Contact", "Visit the Help Center if you have questions about your reservation or workspace."],
 ];
 const privacy = [
-  ["information", "Information you provide", "GoYan stores account details and information you provide for bookings, support requests, and business verification."],
+  ["information", "Information you provide", "GoYan stores account details and information you provide for bookings, support requests, and business verification. If you use Facebook Login, GoYan uses the account identifier and available profile details, such as your name and email, to sign you in."],
   ["use", "How information is used", "When you book, your contact details and booking note are shared with the business. Business verification documents are kept private for review."],
-  ["choices", "Your choices", "Use Account settings to change profile visibility, download your data, or delete your customer account."],
+  ["choices", "Your choices", "Use Account settings to manage your profile. Follow the Data Deletion Instructions to request deletion even if you cannot sign in or do not have a GoYan password."],
   ["storage", "Storage and access", "The GoYan server stores account and booking records. Account access requires a signed-in session."],
   ["contact", "Contact", "Use the Help Center to ask about your account data and privacy settings."],
 ];
@@ -32,6 +32,7 @@ export function LegalDraft({ type }: { type: "privacy" | "terms" }) {
       </Panel>
       <Panel className="legal-content">
         {sections.map(([id, label, body]) => <section id={id} key={id}><h2>{label}</h2><p>{body}</p></section>)}
+        {isPrivacy && <p><Link href="/data-deletion">Data Deletion Instructions</Link></p>}
         <Link className="secondary-button" href={isPrivacy ? "/terms" : "/privacy"}>
           {isPrivacy ? "Read terms of use" : "Read privacy policy"}
         </Link>
