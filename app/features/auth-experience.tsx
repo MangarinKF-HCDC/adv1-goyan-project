@@ -8,6 +8,7 @@ import type { Role, User } from "../data/types";
 import { BusinessCategoryFields } from "./business-category-fields";
 import { refreshState } from "./store";
 import { Heading, Panel } from "./ui";
+import type { SocialProvider } from "../data/oauth-config";
 
 export type AuthMode = "sign-in" | "sign-up" | "forgot-password" | "verify";
 const titles = { "sign-in": "Welcome back", "sign-up": "Create your account", "forgot-password": "Reset your password", verify: "Verify your email" };
@@ -41,11 +42,11 @@ export async function authRequest(action: string, fields: Record<string, unknown
   const response = await fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...fields, action }) });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "Could not complete your request.");
-  return result as { user?: User | null; ok?: boolean; mailEnabled?: boolean };
+  return result as { user?: User | null; ok?: boolean; mailEnabled?: boolean; url?: string };
 }
 
-export function AuthExperience({ mode, initialRole, returnTo, token, mailEnabled }: {
-  mode: AuthMode; initialRole: Role; returnTo: string; token: string; mailEnabled: boolean;
+export function AuthExperience({ mode, initialRole, returnTo, token, notice, mailEnabled, socialProviders }: {
+  mode: AuthMode; initialRole: Role; returnTo: string; token: string; notice: "expired" | "confirmed" | "oauth-cancelled" | "oauth-error" | ""; mailEnabled: boolean; socialProviders: Record<SocialProvider, boolean>;
 }) {
   const router = useRouter();
   const [role, setRole] = useState<Role>(initialRole);
@@ -67,6 +68,19 @@ export function AuthExperience({ mode, initialRole, returnTo, token, mailEnabled
   const strength = Number(passwordText.length >= 8) + Number(passwordText.length >= 12)
     + Number(/[a-z]/.test(passwordText) && /[A-Z]/.test(passwordText)) + Number(/[^a-z]/i.test(passwordText));
 
+  async function socialSignIn(provider: SocialProvider) {
+    if (lock.current) return;
+    lock.current = true; setPending(true); setError("");
+    try {
+      const response = await authRequest("oauth", { provider });
+      if (!response.url) throw new Error("Could not start social sign-in. Try again.");
+      window.location.assign(response.url);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not start social sign-in.");
+      lock.current = false; setPending(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (lock.current) return;
@@ -87,7 +101,7 @@ export function AuthExperience({ mode, initialRole, returnTo, token, mailEnabled
       const response = await authRequest(reset ? "reset" : mode, { ...fields, role, token, consent: fields.consent === "on" });
       if (signup || signIn) {
         const user = response.user;
-        if (!user) { setResult("Confirm your email"); return; }
+        if (!user) { if (signup) { setResult("Confirm your email"); return; } throw new Error("Sign-in did not finish. Please try again."); }
         await refreshState(true);
         let destination = user.role === "business" ? signup ? "/business/onboarding" : "/business" : "/account/bookings";
         const business = /^\/business(?:\/|\?|$)/.test(next);
@@ -113,9 +127,13 @@ export function AuthExperience({ mode, initialRole, returnTo, token, mailEnabled
     <Heading title={result || titles[mode]} />
     {result ? <div className="demo-stack">
       {result === "Confirm your email" && <p role="status">Open the confirmation link in your email, then sign in.</p>}
-      {result === "Check your email" && <p role="status">If an account matches that address, we sent a reset link.</p>}
+      {result === "Check your email" && <p role="status">If your account is eligible, a reset link will arrive shortly. Open it in the same browser where you requested it.</p>}
       <Link href={signInHref} className="secondary-button">Back to sign in</Link>
     </div> : <>
+      {notice === "expired" && <p role="status">This email link could not be used. {signIn ? "Open the newest email in the same browser or use Forgot password below." : "Request a new reset link below and open it in this browser."}</p>}
+      {notice === "confirmed" && <p role="status">Email confirmed. You can sign in now.</p>}
+      {notice === "oauth-cancelled" && <p role="status">Social sign-in was cancelled. You can try again or use email and password.</p>}
+      {notice === "oauth-error" && <p role="alert">Social sign-in could not be completed. Please try again.</p>}
       {signIn && <p>Sign in to manage your bookings and messages.</p>}
       {signup && <><p>Choose how you want to use GoYan!</p>
         <fieldset className="demo-segmented"><legend>Account type</legend>{(["personal", "business"] as const).map((value) => <label key={value}>
@@ -166,12 +184,14 @@ export function AuthExperience({ mode, initialRole, returnTo, token, mailEnabled
         <button className="primary-button" disabled={pending}>{pending ? "Please wait…" :
           signIn ? "Sign in" : signup ? "Create account" : reset ? "Update password" : mode === "verify" ? "Verify email" : "Send reset link"}</button>
       </form>}
-      {signIn ? <div className="demo-stack">
+      {(signIn || signup && role === "personal") && (socialProviders.google || socialProviders.facebook) && <div className="demo-stack">
         <p className="auth-divider"><span>or</span></p>
-        <div className="auth-social" aria-label="Social sign-in unavailable">
-          <button className="secondary-button" type="button" disabled><Image src="/global/icons/google.svg" alt="" width={26} height={26} unoptimized />Continue with Google</button>
-          <button className="secondary-button" type="button" disabled><Image src="/global/icons/facebook.svg" alt="" width={26} height={26} unoptimized />Continue with Facebook</button>
+        <div className="auth-social" aria-label="Social sign-in">
+          {socialProviders.google && <button className="secondary-button" type="button" disabled={pending} onClick={() => socialSignIn("google")}><Image src="/global/icons/google.svg" alt="" width={26} height={26} unoptimized />Continue with Google</button>}
+          {socialProviders.facebook && <button className="secondary-button" type="button" disabled={pending} onClick={() => socialSignIn("facebook")}><Image src="/global/icons/facebook.svg" alt="" width={26} height={26} unoptimized />Continue with Facebook</button>}
         </div>
+      </div>}
+      {signIn ? <div className="demo-stack">
         <p className="auth-sign-up">New to GoYan! <Link href={"/sign-up" + continuation}>Sign up</Link></p>
       </div> : <p><Link className="auth-text-link" href={signInHref}>{signup ? "Already registered? Sign in" : "Back to sign in"}</Link></p>}
     </>}

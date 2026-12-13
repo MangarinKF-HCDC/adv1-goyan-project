@@ -2,22 +2,38 @@ import { connection } from "next/server";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { stagingSupabase } from "../../data/supabase-client";
+import { cloudUser } from "../../data/cloud-runtime";
 
 export async function GET(request: Request) {
   await connection();
   const url = new URL(request.url);
+  const flow = url.searchParams.get("flow");
+  const destination = (path: string) => NextResponse.redirect(new URL(path,
+    process.env.VERCEL_ENV === "production" ? "https://adv1-goyan.vercel.app" : url.origin));
+  if (flow === "oauth" && url.searchParams.has("error")) {
+    return destination(url.searchParams.get("error") === "access_denied" ? "/sign-in?oauth=cancelled" : "/sign-in?oauth=error");
+  }
+  if (flow === "oauth" && !url.searchParams.get("code")) return destination("/sign-in?oauth=error");
   const cloud = await stagingSupabase();
   const hash = url.searchParams.get("token_hash"), type = url.searchParams.get("type");
   const code = url.searchParams.get("code");
   if (code) {
     const result = await cloud.auth.exchangeCodeForSession(code);
     if (!result.error && result.data.user) {
-      if (url.searchParams.get("flow") === "recovery") {
-        (await cookies()).set("goyan-recovery",result.data.user.id,{httpOnly:true,sameSite:"lax",secure:url.protocol==="https:",path:"/",maxAge:900});
-        return NextResponse.redirect(new URL("/forgot-password?token=recovery",url));
+      if (flow === "oauth") {
+        try {
+          const user = await cloudUser();
+          if (!user) return destination("/sign-in?oauth=error");
+          return destination(user.role === "business" ? "/business" : "/account/bookings");
+        } catch { return destination("/sign-in?oauth=error"); }
       }
-      return NextResponse.redirect(new URL("/sign-in?confirmed=1",url));
+      if (flow === "recovery") {
+        (await cookies()).set("goyan-recovery",result.data.user.id,{httpOnly:true,sameSite:"lax",secure:url.protocol==="https:",path:"/",maxAge:900});
+        return destination("/forgot-password?token=recovery");
+      }
+      return destination("/sign-in?confirmed=1");
     }
+    if (flow === "oauth") return destination("/sign-in?oauth=error");
   }
   // Explicit token-hash templates work on another device, without relying on a PKCE verifier cookie.
   if (hash && (type === "recovery" || type === "email")) {
@@ -25,10 +41,11 @@ export async function GET(request: Request) {
     if (!result.error && result.data.user) {
       if (type === "recovery") {
         (await cookies()).set("goyan-recovery",result.data.user.id,{httpOnly:true,sameSite:"lax",secure:url.protocol==="https:",path:"/",maxAge:900});
-        return NextResponse.redirect(new URL("/forgot-password?token=recovery",url));
+        return destination("/forgot-password?token=recovery");
       }
-      return NextResponse.redirect(new URL("/sign-in?confirmed=1",url));
+      return destination("/sign-in?confirmed=1");
     }
   }
-  return NextResponse.redirect(new URL("/sign-in?link=expired",url));
+  const recovery = url.searchParams.get("flow") === "recovery" || type === "recovery";
+  return destination(recovery ? "/forgot-password?link=expired" : "/sign-in?link=expired");
 }
