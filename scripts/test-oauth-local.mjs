@@ -65,11 +65,19 @@ assert.equal(calls.at(-1)[1].options.emailRedirectTo, "http://localhost:3000/aut
 
 const redirect = url => ({ location: String(url) });
 let exchange = { error: null, data: { user: { id: "existing" } } };
+const setup = moduleAt("app/data/business-setup.ts", {});
+let workspaceSettings = {};
+let onboarding = { step: 0, complete: false };
+let stateFails = false;
 const callback = moduleAt("app/auth/callback/route.ts", {
   "next/server": { connection: async () => {}, NextResponse: { redirect } },
   "next/headers": { cookies: async () => jar },
   "../../data/supabase-client": { stagingSupabase: async () => ({ auth: { exchangeCodeForSession: async () => exchange, verifyOtp: async () => exchange } }) },
-  "../../data/cloud-runtime": { cloudUser: async () => user },
+  "../../data/cloud-runtime": { cloudUser: async () => user, cloudState: async () => {
+    if (stateFails) throw new Error("State unavailable");
+    return { user, workspaceSettings, onboarding };
+  } },
+  "../../data/business-setup": setup,
 });
 let result = await callback.GET(new Request("http://localhost:3000/auth/callback?flow=oauth&code=mock"));
 assert.equal(result.location, "http://localhost:3000/business");
@@ -87,6 +95,24 @@ assert.equal(result.location, "http://localhost:3000/sign-in?confirmed=1");
 result = await callback.GET(new Request("http://localhost:3000/auth/callback?flow=recovery&code=recovery"));
 assert.equal(result.location, "http://localhost:3000/forgot-password?token=recovery");
 assert.equal(cookieWrites.at(-1)[0], "goyan-recovery");
+user = { ...user, role: "business" };
+const businessSignUp = suffix => callback.GET(new Request("http://localhost:3000/auth/callback?" + suffix));
+assert.equal((await businessSignUp("flow=signup&code=verified")).location, "http://localhost:3000/business/onboarding");
+assert.equal((await businessSignUp("type=email&token_hash=verified")).location, "http://localhost:3000/business/onboarding");
+workspaceSettings = { phone: "+639123456789", address: "Test Street", city: "Test City" };
+onboarding = { step: 1, complete: false };
+assert.equal((await businessSignUp("flow=signup&code=verified")).location, "http://localhost:3000/business/onboarding/verification");
+onboarding = { step: 2, complete: false, verificationId: "test-doc" };
+assert.equal((await businessSignUp("type=email&token_hash=verified")).location, "http://localhost:3000/business/onboarding/first-listing");
+onboarding = { ...onboarding, complete: true };
+assert.equal((await businessSignUp("flow=signup&code=verified")).location, "http://localhost:3000/business");
+stateFails = true;
+assert.equal((await businessSignUp("type=email&token_hash=verified")).location, "http://localhost:3000/sign-in?confirmed=1");
+stateFails = false;
+exchange = { error: { code: "otp_expired" }, data: { user: null } };
+assert.equal((await businessSignUp("type=email&token_hash=expired")).location, "http://localhost:3000/sign-in?link=expired");
+user = { ...user, role: "personal" };
+exchange = { error: null, data: { user: { id: "existing" } } };
 process.env.VERCEL_ENV = "production";
 result = await callback.GET(new Request("http://localhost:3000/auth/callback?flow=oauth&code=mock"));
 assert.equal(result.location, "https://adv1-goyan.vercel.app/account/bookings");
@@ -107,7 +133,8 @@ const { AuthExperience } = moduleAt("app/features/auth-experience.tsx", {
   "next/image": mock("img"), "next/link": mock("a"),
   "next/navigation": { useRouter: () => ({ replace() {}, refresh() {} }) },
   "react": React, "./business-category-fields": { BusinessCategoryFields: () => null },
-  "./store": { refreshState: async () => {} }, "./ui": UI,
+  "./store": { refreshState: async () => {}, getDemoData: () => ({}) }, "./ui": UI,
+  "../data/business-setup": setup,
 });
 const props = { mode: "sign-in", initialRole: "personal", returnTo: "", token: "", notice: "", mailEnabled: true };
 let html = renderToStaticMarkup(React.createElement(AuthExperience, { ...props, socialProviders: { google: false } }));

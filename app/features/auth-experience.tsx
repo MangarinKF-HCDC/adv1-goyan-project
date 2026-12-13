@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import type { Role, User } from "../data/types";
 import { BusinessCategoryFields } from "./business-category-fields";
-import { refreshState } from "./store";
+import { getDemoData, refreshState } from "./store";
+import { businessSetupPath } from "../data/business-setup";
 import { Heading, Panel } from "./ui";
 import type { SocialProvider } from "../data/oauth-config";
 
@@ -103,10 +104,14 @@ export function AuthExperience({ mode, initialRole, returnTo, token, notice, mai
         const user = response.user;
         if (!user) { if (signup) { setResult("Confirm your email"); return; } throw new Error("Sign-in did not finish. Please try again."); }
         await refreshState(true);
-        let destination = user.role === "business" ? signup ? "/business/onboarding" : "/business" : "/account/bookings";
+        const state = getDemoData();
+        let destination = user.role === "business"
+          ? state.user?.id === user.id ? businessSetupPath(state) : signup ? "/business/onboarding" : "/business"
+          : "/account/bookings";
         const business = /^\/business(?:\/|\?|$)/.test(next);
         const personal = /^\/(?:account|booking|profiles)(?:\/|\?|$)/.test(next) && !/^\/account\/saved(?:\?|$)/.test(next);
-        if (next && (!business || user.role === "business") && (!personal || user.role === "personal")) destination = next;
+        // A Business signup always starts setup, even if launched from another page.
+        if (next && !(signup && user.role === "business") && (!business || user.role === "business") && (!personal || user.role === "personal")) destination = next;
         router.replace(destination);
         router.refresh();
       } else {

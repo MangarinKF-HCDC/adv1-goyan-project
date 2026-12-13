@@ -2,7 +2,8 @@ import { connection } from "next/server";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { stagingSupabase } from "../../data/supabase-client";
-import { cloudUser } from "../../data/cloud-runtime";
+import { cloudState, cloudUser } from "../../data/cloud-runtime";
+import { businessSetupPath } from "../../data/business-setup";
 
 export async function GET(request: Request) {
   await connection();
@@ -10,6 +11,17 @@ export async function GET(request: Request) {
   const flow = url.searchParams.get("flow");
   const destination = (path: string) => NextResponse.redirect(new URL(path,
     process.env.VERCEL_ENV === "production" ? "https://adv1-goyan.vercel.app" : url.origin));
+  const afterConfirmation = async (verifiedId: string) => {
+    try {
+      const state = await cloudState();
+      if (state.user?.id === verifiedId && state.user.role === "business") {
+        return destination(businessSetupPath(state));
+      }
+    } catch {
+      // A confirmed user can still sign in and resume setup if the state request fails.
+    }
+    return destination("/sign-in?confirmed=1");
+  };
   if (flow === "oauth" && url.searchParams.has("error")) {
     return destination(url.searchParams.get("error") === "access_denied" ? "/sign-in?oauth=cancelled" : "/sign-in?oauth=error");
   }
@@ -31,7 +43,7 @@ export async function GET(request: Request) {
         (await cookies()).set("goyan-recovery",result.data.user.id,{httpOnly:true,sameSite:"lax",secure:url.protocol==="https:",path:"/",maxAge:900});
         return destination("/forgot-password?token=recovery");
       }
-      return destination("/sign-in?confirmed=1");
+      return flow === "signup" ? afterConfirmation(result.data.user.id) : destination("/sign-in?confirmed=1");
     }
     if (flow === "oauth") return destination("/sign-in?oauth=error");
   }
@@ -43,7 +55,7 @@ export async function GET(request: Request) {
         (await cookies()).set("goyan-recovery",result.data.user.id,{httpOnly:true,sameSite:"lax",secure:url.protocol==="https:",path:"/",maxAge:900});
         return destination("/forgot-password?token=recovery");
       }
-      return destination("/sign-in?confirmed=1");
+      return afterConfirmation(result.data.user.id);
     }
   }
   const recovery = url.searchParams.get("flow") === "recovery" || type === "recovery";
