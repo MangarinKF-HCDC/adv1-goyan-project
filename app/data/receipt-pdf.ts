@@ -1,3 +1,4 @@
+import { bookingBarcode } from "./receipt-barcode";
 import { receiptLogo } from "./receipt-logo";
 
 export type ReceiptDetails = {
@@ -93,7 +94,7 @@ export function receiptPdf(d: ReceiptDetails) {
   ops.push("q " + frame + " W n");
   rect(0, 0, pageWidth, pageHeight, "0.986 0.993 1");
   rect(0, 0, stub, 3, blue);
-  rect(0, 135, stub, 27, pale);
+  rect(0, 151, stub, 11, pale);
   rect(stub, 0, pageWidth - stub, pageHeight, navy);
   // Subtle concentric ticket ornament, confined to the upper end of the stub.
   for (const r of [15, 23, 31, 39]) {
@@ -115,7 +116,7 @@ export function receiptPdf(d: ReceiptDetails) {
   fit(d.businessEmail || "Email not provided", 302, 49, 6.3, 115, muted, false, true);
   fit(d.businessPhone || "Phone not provided", 302, 63, 6.3, 115, muted, false, true);
   rule(16, 72, 302, 72);
-  rule(181, 82, 181, 126);
+  rule(181, 82, 181, 124);
 
   label("BOOKING DETAILS", 16, 85);
   fit(d.service || "Reserved service", 16, 98, 8.6, 156, ink, true);
@@ -129,9 +130,22 @@ export function receiptPdf(d: ReceiptDetails) {
   label("BOOKING REFERENCE", 192, 111);
   fit(d.id, 192, 123, 7, 109, ink, true, false, 3.5);
 
+
+  const barcode = bookingBarcode(d.id);
+  if (barcode) {
+    const boxWidth = 286;
+    const moduleWidth = Math.min(.52, boxWidth / (barcode.modules + 20)); // 10 quiet modules per side
+    const barStart = 16 + (boxWidth - barcode.modules * moduleWidth) / 2;
+    ops.push(white + " rg " + edge + " RG .4 w " + rounded(16, 126, boxWidth, 23, 3) + " B");
+    for (const bar of barcode.bars) {
+      const left = pdfCoord(barStart + bar.offset * moduleWidth);
+      const right = pdfCoord(barStart + (bar.offset + bar.width) * moduleWidth);
+      rect(left, 129, pdfCoord(right - left), 17.5, "0.025 0.045 0.075");
+    }
+  }
   const year = /\b20\d{2}\b/.exec(d.paidAt)?.[0] || String(new Date().getUTCFullYear());
-  text("\u00a9 " + year + " GoYan! All rights reserved.", 16, 151, 6, muted);
-  fit("Payment recorded by the business", 302, 151, 6, 128, muted, true, true);
+  text("\u00a9 " + year + " GoYan! All rights reserved.", 16, 158.5, 5.5, muted);
+  fit("Payment recorded by the business", 302, 158.5, 5.5, 128, muted, true, true);
 
   ops.push("0.78 0.95 0.87 rg " + rounded(330, 13, 34, 13, 6.5) + " f");
   rule(335, 19, 337, 21, green, .9);

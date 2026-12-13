@@ -18,7 +18,11 @@ function moduleAt(file, imports = {}) {
 }
 
 const logo = moduleAt("app/data/receipt-logo.ts");
-const renderer = moduleAt("app/data/receipt-pdf.ts", { "./receipt-logo": logo });
+const barcode = moduleAt("app/data/receipt-barcode.ts");
+const renderer = moduleAt("app/data/receipt-pdf.ts", { "./receipt-logo": logo, "./receipt-barcode": barcode });
+assert.equal(barcode.bookingBarcode("GY-123456").modules, 112);
+assert.equal(barcode.bookingBarcode("https://example.com"), null);
+assert.equal(barcode.bookingBarcode(""), null);
 const fixture = {
   id: "GY-00000000-0000-4000-8000-000000000142", businessName: "Harborline Studio",
   address: "Sample Avenue", city: "Davao City", businessEmail: "hello@harborline.example",
@@ -56,13 +60,14 @@ user = { id: "business" };
 assert.equal(await (await get()).text(), pdf);
 assert.match(pdf, /\/MediaBox \[0 0 432 162\]/);
 assert.match(pdf, /\/Count 1/);
+assert.equal(pdf.split("0.025 0.045 0.075 rg ").length - 1, barcode.bookingBarcode(fixture.id).bars.length);
 for (const text of ["GoYan!", fixture.id, fixture.businessName, fixture.businessEmail, fixture.businessPhone,
   fixture.customerName, fixture.service, "500.00", "25.00", "525.00", "PAID", "Pay at venue", "PHT"]) assert.ok(pdf.includes(text), text);
 const optionalOutput = process.argv[2];
 if (optionalOutput) {
   fs.writeFileSync(optionalOutput, pdf);
   const long = await renderer.receiptPdf({
-    ...fixture, businessName: "Harborline Studio and Wellness Center with an Extremely Long Business Name",
+    ...fixture, id: "GY-abcdefab-cdef-4abc-abcd-abcdefabcdef", businessName: "Harborline Studio and Wellness Center with an Extremely Long Business Name",
     businessEmail: "extraordinarily-long-business-contact-address@harborline.example", city: "Davao City",
     businessPhone: "", customerName: "Alex Reyes (Sample) with a Very Long Name",
     service: "Classic haircut with an Extremely Long Service Name and Additional Extras",
